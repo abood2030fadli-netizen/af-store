@@ -1100,5 +1100,44 @@ var card=imgs[i].closest(".card");if(card)card.scrollIntoView({behavior:"smooth"
 }
 })();
 </script>
+     <!-- AF Currency Fix: base YER -->
+<script>
+(function(){
+var cur=localStorage.getItem("af_cur")||"YER";
+function fmt(yer){
+if(cur==="SAR")return (yer/140).toLocaleString("en-US",{maximumFractionDigits:2})+" ر.س";
+if(cur==="USD")return (yer/525).toLocaleString("en-US",{maximumFractionDigits:2})+" $";
+return yer.toLocaleString("en-US")+" ريال يمني";
+}
+function convert(){
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(function(n){
+var p=n.parentElement;
+if(!p||p.closest("#af-cur,#af-size,script,style"))return;
+if(p.dataset.afYer&&n===p.firstChild){n.nodeValue=fmt(parseFloat(p.dataset.afYer));return;}
+var m=n.nodeValue.match(/([\d,]+(?:\.\d+)?)\s*(ريال يمني|ر\.ي|ريال)/);
+if(m&&p.childNodes.length===1){
+p.dataset.afYer=m[1].replace(/,/g,"");
+n.nodeValue=fmt(parseFloat(p.dataset.afYer));
+}
+});
+}
+var bar=document.getElementById("af-cur");
+if(bar){
+var clone=bar.cloneNode(true);bar.replaceWith(clone);bar=clone;
+bar.querySelectorAll("button").forEach(function(b){
+b.classList.toggle("on",b.dataset.cur===cur);
+b.onclick=function(){
+cur=b.dataset.cur;localStorage.setItem("af_cur",cur);
+bar.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});
+convert();
+};
+});
+}
+new MutationObserver(convert).observe(document.body,{childList:true,subtree:true});
+convert();
+})();
+</script>
 </body>
 </html>
