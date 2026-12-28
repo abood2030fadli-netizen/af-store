@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#070907">
+<meta name="description" content="AF Sport — متجر أحذية كرة قدم وتيشيرتات وملابس رياضية. اطلب عبر واتساب، والأسعار بالريال اليمني.">
+<link rel="canonical" href="https://steep-sky-8d4e.abood2030fadli.workers.dev/">
+<!-- معاينة الرابط عند المشاركة (واتساب وغيره)
+     مهم عند النشر على Cloudflare: ارفع حزمة zip الجاهزة
+     workspace/your_files/af-sport-store/af-sport-store.zip
+     (تحتوي index.html وadmin.html لوحة التحكم ومجلد assets)
+     ولا ترفع ملف HTML وحده، لأن صورة المعاينة ملف منفصل تحت assets
+     وبدونها ترجع المعاينة بدون صورة اللوقو.
+     المنتجات تُقرأ من Supabase (جدول public.products) وتُدار من admin.html،
+     وإذا كان الجدول فارغًا أو فشل الاتصال يظهر منتج Nike الاحتياطي. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AF Sport">
+<meta property="og:locale" content="ar_YE">
+<meta property="og:title" content="AF Sport | متجر رياضي">
+<meta property="og:description" content="أحذية كرة قدم وتيشيرتات وملابس رياضية مختارة بعناية. اختر منتجك ومقاسك واطلب عبر واتساب، والأسعار بالريال اليمني.">
+<meta property="og:url" content="https://steep-sky-8d4e.abood2030fadli.workers.dev/">
+<meta property="og:image" content="https://steep-sky-8d4e.abood2030fadli.workers.dev/assets/og-cover.jpg?v=4">
+<meta property="og:image:secure_url" content="https://steep-sky-8d4e.abood2030fadli.workers.dev/assets/og-cover.jpg?v=4">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار AF Sport الأخضر الليموني على خلفية سوداء — أحذية وملابس رياضية، الطلب عبر واتساب">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AF Sport | متجر رياضي">
+<meta name="twitter:description" content="أحذية كرة قدم وتيشيرتات وملابس رياضية مختارة بعناية. اطلب عبر واتساب، والأسعار بالريال اليمني.">
+<meta name="twitter:image" content="https://steep-sky-8d4e.abood2030fadli.workers.dev/assets/og-cover.jpg?v=4">
+<meta name="twitter:image:alt" content="شعار AF Sport الأخضر الليموني على خلفية سوداء — أحذية وملابس رياضية، الطلب عبر واتساب">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AF Sport">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<title>AF Sport | متجر رياضي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#070907; --ink:#10130f; --lime:#a6f750; --lime-dark:#5da312;
+  --white:#ffffff; --paper:#f4f6f1; --muted:#5c665a; --line:#e2e8dc;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Cairo",system-ui,sans-serif;background:var(--paper);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:44px}
+a{color:inherit}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(7,9,7,.96);color:#fff;backdrop-filter:blur(8px)}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;min-height:48px}
+.logo img{width:52px;height:52px;object-fit:cover;border-radius:14px;border:1px solid #2a2f28}
+.logo .name{line-height:1}
+.logo .name b{font-size:1.35rem;font-weight:900;letter-spacing:.02em;font-style:italic;white-space:nowrap}
+.logo .name b span{color:var(--lime)}
+.logo .name small{display:block;color:#b9c4b4;font-size:.72rem;font-weight:700;margin-top:3px;white-space:nowrap}
+@media(max-width:480px){.logo img{width:44px;height:44px}.logo .name b{font-size:1.05rem}.logo .name small{font-size:.62rem}.icon-btn{padding:0 12px}}
+nav.main{display:flex;gap:4px;margin-inline-start:auto}
+nav.main a{text-decoration:none;font-weight:700;font-size:.95rem;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav.main a:hover{background:#1b201a;color:var(--lime)}
+.head-actions{display:flex;gap:8px;margin-inline-start:auto}
+nav.main + .head-actions{margin-inline-start:0}
+.icon-btn{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid #333a31;background:#141814;color:#fff;
+  border-radius:999px;padding:0 16px;font-weight:800;font-size:.9rem}
+.icon-btn svg{width:20px;height:20px;stroke:var(--lime)}
+.cart-count{background:var(--lime);color:#0c1206;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:.78rem;padding:0 5px}
+.wa-btn{background:var(--lime);color:#0c1206;border:none;border-radius:999px;padding:0 18px;font-weight:900;display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px}
+.wa-btn svg{width:20px;height:20px;fill:#0c1206}
+@media(max-width:820px){nav.main{display:none}.wa-btn span{display:none}.wa-btn{padding:0 14px}}
+
+/* ---------- hero ---------- */
+.hero{background:var(--black);color:#fff;overflow:hidden;position:relative}
+.hero::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(560px 300px at 12% 20%,rgba(166,247,80,.20),transparent 65%),
+             linear-gradient(115deg,transparent 55%,rgba(166,247,80,.08) 55.2%,transparent 72%);}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:52px 0 58px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #39422f;color:var(--lime);
+  border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:800}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block}
+h1{font-size:clamp(2.3rem,6vw,4.3rem);line-height:1.12;font-weight:900;margin:18px 0 14px}
+h1 .hl{color:var(--lime);font-style:italic}
+.hero p.lead{color:#c9d3c4;font-size:1.08rem;line-height:1.9;margin:0 0 26px;max-width:34rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;
+  padding:0 26px;min-height:52px;font-weight:900;text-decoration:none;border:2px solid transparent;font-size:1rem}
+.btn-lime{background:var(--lime);color:#0c1206}
+.btn-lime:hover{background:#bfff78}
+.btn-ghost{background:transparent;color:#fff;border-color:#3a4236}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.hero-points{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;color:#aebba8;font-size:.9rem;font-weight:700}
+.hero-points span{display:inline-flex;align-items:center;gap:7px}
+.hero-points svg{width:17px;height:17px;stroke:var(--lime);flex:none}
+.hero-card{background:#fff;border-radius:26px;padding:14px;transform:rotate(-1.2deg);
+  box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.hero-card img{border-radius:18px;aspect-ratio:1/1;object-fit:cover;width:100%}
+.hero-card .hc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px 4px;color:var(--ink)}
+.hero-card .hc-row b{font-size:.98rem;line-height:1.5}
+.hero-card .hc-price{background:var(--black);color:var(--lime);font-weight:900;border-radius:999px;padding:6px 16px;white-space:nowrap}
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr;padding:36px 0 44px}
+  .hero-card{max-width:430px}
+}
+
+/* ---------- sections ---------- */
+section{padding:56px 0}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.sec-head h2{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900;margin:0;line-height:1.25}
+.sec-head h2 .hl{color:var(--lime-dark)}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-weight:600}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:50px;flex:1;max-width:360px}
+.search svg{width:19px;height:19px;stroke:var(--muted);flex:none}
+.search input{border:none;outline:none;background:none;width:100%;font-weight:600;min-height:44px}
+
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat{border:2px solid var(--line);background:#fff;border-radius:var(--radius);padding:20px 16px;text-align:right;
+  display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.cat svg{width:30px;height:30px;stroke:var(--ink)}
+.cat b{font-size:1.08rem;font-weight:900}
+.cat small{color:var(--muted);font-weight:700}
+.cat .tag{align-self:flex-start;background:var(--paper);border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:800;color:var(--muted)}
+.cat .tag.on{background:var(--lime);color:#0c1206}
+.cat.active{border-color:var(--black);background:var(--black);color:#fff}
+.cat.active svg{stroke:var(--lime)}
+.cat.active small{color:#b9c4b4}
+@media(max-width:760px){.cats{grid-template-columns:repeat(2,1fr)}}
+
+/* products */
+#shop{background:#fff;border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .body{padding:10px;gap:7px}.card h3{font-size:.95rem}.card .desc{display:none}.price{font-size:1.15rem}.card .actions{grid-template-columns:1fr}.btn-order,.btn-cart{min-height:44px;font-size:.9rem}.badge{top:8px;font-size:.72rem;padding:3px 9px}}
+.card{border:1.5px solid var(--line);border-radius:24px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.card .ph{position:relative;background:#fbfcfa}
+.card .ph img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.thumbs{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}
+.thumb{width:44px;height:44px;min-height:44px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb[aria-pressed="true"]{border-color:var(--lime-dark)}
+.badge{position:absolute;top:14px;inset-inline-start:14px;background:var(--lime);color:#0c1206;
+  font-weight:900;font-size:.8rem;border-radius:999px;padding:4px 13px}
+.badge.dark{background:var(--black);color:#fff}
+.card .body{padding:13px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .cat-name{color:var(--lime-dark);font-weight:900;font-size:.82rem}
+.card h3{margin:0;font-size:1.12rem;font-weight:900;line-height:1.55}
+.card h3 .en{direction:ltr;unicode-bidi:isolate}
+.card .desc{margin:0;color:var(--muted);line-height:1.8;font-size:.94rem;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.82rem;font-weight:800}
+.meta span b{color:var(--lime-dark)}
+.size-row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.92rem}
+.size-btn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;min-width:52px;padding:0 14px;font-weight:900}
+.size-btn[aria-pressed="true"]{border-color:var(--black);background:var(--black);color:#fff}
+.old-price{color:var(--muted);text-decoration:line-through;font-weight:800;font-size:1rem;margin-inline-start:8px}
+.badge.sold{background:#c0392b;color:#fff}
+.btn-order.disabled{opacity:.45;pointer-events:none}
+.btn-cart:disabled{opacity:.45;cursor:not-allowed}
+.price-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
+.price{font-size:1.55rem;font-weight:900}
+.price small{font-size:.85rem;color:var(--muted);font-weight:800}
+.stock{color:#b3540a;font-weight:900;font-size:.86rem}
+.card .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-order{background:var(--lime);color:#0c1206;border:none;border-radius:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:52px;padding:0 10px}
+.btn-order svg{width:19px;height:19px;fill:#0c1206}
+.btn-cart{background:var(--black);color:#fff;border:none;border-radius:14px;font-weight:900;min-height:52px;padding:0 10px}
+.btn-cart:hover{background:#232823}
+.empty{grid-column:1/-1;text-align:center;border:2px dashed var(--line);border-radius:24px;padding:52px 20px;color:var(--muted)}
+.empty b{display:block;font-size:1.25rem;color:var(--ink);margin-bottom:8px;font-weight:900}
+.empty p{margin:0;font-weight:600;line-height:1.9}
+
+/* how to order */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{background:var(--black);color:#fff;border-radius:var(--radius);padding:24px 20px}
+.step .num{width:42px;height:42px;border-radius:50%;background:var(--lime);color:#0c1206;font-weight:900;
+  display:grid;place-items:center;font-size:1.1rem;margin-bottom:14px}
+.step b{font-size:1.08rem;font-weight:900;display:block;margin-bottom:6px}
+.step p{margin:0;color:#b9c4b4;line-height:1.85;font-weight:600;font-size:.94rem}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+
+/* footer */
+footer{background:var(--black);color:#fff;padding:44px 0 34px}
+.foot{display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:space-between}
+.foot p{color:#aebba8;font-weight:600;line-height:1.9;margin:8px 0 0;max-width:26rem}
+.copy{border-top:1px solid #232823;margin-top:30px;padding-top:18px;color:#7e8a7a;font-size:.86rem;font-weight:700;
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+
+/* cart drawer */
+.overlay{position:fixed;inset:0;background:rgba(5,8,5,.55);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;inset-inline-end:0;height:100dvh;width:min(430px,100%);background:#fff;z-index:90;
+  transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;pointer-events:none}
+[dir="rtl"] .drawer{transform:translateX(-105%)}
+.drawer.open{transform:translateX(0);pointer-events:auto}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-head b{font-size:1.2rem;font-weight:900}
+.close-btn{border:1.5px solid var(--line);background:#fff;border-radius:50%;width:44px;height:44px;font-size:1.1rem;font-weight:900}
+.drawer-body{flex:1;overflow-y:auto;padding:18px 20px}
+.cart-item{display:flex;gap:13px;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.cart-item img{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:none}
+.cart-item .ci-info{flex:1;min-width:0}
+.cart-item b{font-size:.94rem;line-height:1.55;display:block}
+.cart-item small{color:var(--muted);font-weight:700}
+.cart-item .ci-price{font-weight:900;margin-top:4px}
+.remove{border:none;background:none;color:#c0392b;font-weight:900;min-height:40px;padding:0 6px}
+.cart-empty{text-align:center;color:var(--muted);font-weight:700;line-height:2;padding:34px 8px}
+.field{margin-bottom:13px}
+.field label{display:block;font-weight:900;font-size:.9rem;margin-bottom:6px}
+.field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;outline:none;font-weight:600;background:#fff}
+.field input:focus,.field textarea:focus{border-color:var(--lime-dark)}
+.drawer-foot{border-top:1px solid var(--line);padding:18px 20px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.total-row{display:flex;justify-content:space-between;font-weight:900;font-size:1.12rem;margin-bottom:6px}
+.total-note{color:var(--muted);font-size:.84rem;font-weight:700;margin:0 0 14px;line-height:1.8}
+.btn-wa-big{width:100%;background:var(--lime);color:#0c1206;border:none;border-radius:15px;min-height:56px;
+  font-weight:900;font-size:1.05rem;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn-wa-big svg{width:22px;height:22px;fill:#0c1206}
+.btn-wa-big[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.btn-copy{width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:15px;
+  min-height:48px;font-weight:900;font-size:.95rem;margin-top:10px}
+.btn-copy:hover{border-color:var(--lime-dark);color:var(--lime-dark)}
+.btn-copy-order{width:100%;background:#fff;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;
+  min-height:46px;font-weight:800;font-size:.88rem}
+.btn-copy-order:hover{border-color:var(--lime-dark);color:var(--lime-dark)}
+.toast{position:fixed;top:78px;inset-inline:0;
+  display:flex;justify-content:center;z-index:100;pointer-events:none;padding:0 16px}
+.toast span{background:var(--black);color:#fff;border:1px solid #39422f;border-radius:999px;padding:12px 22px;
+  font-weight:800;opacity:0;transform:translateY(10px);transition:.25s;text-align:center}
+.toast.show span{opacity:1;transform:none}
+.toast b{color:var(--lime)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="AF Sport">
+      <img src="assets/logo.jpg" alt="شعار AF Sport">
+      <span class="name"><b>AF <span>SPORT</span></b><small>أحذية وملابس رياضية</small></span>
+    </a>
+    <nav class="main" aria-label="أقسام المتجر">
+      <a href="#categories">الفئات</a>
+      <a href="#shop">المنتجات</a>
+      <a href="#how">طريقة الطلب</a>
+    </nav>
+    <div class="head-actions">
+      <button class="icon-btn" id="openCart" type="button" aria-label="فتح سلة التسوق">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        السلة <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <a class="wa-btn" id="headWa" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        <span>اطلب واتساب</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i></i> متجر AF Sport الإلكتروني</span>
+        <h1>جهّز نفسك للملعب<br>بأسلوب <span class="hl">AF Sport</span></h1>
+        <p class="lead">أحذية كرة قدم وتيشيرتات وملابس رياضية مختارة بعناية. اختر منتجك ومقاسك، وأكمل طلبك مباشرة عبر واتساب.</p>
+        <div class="hero-cta">
+          <a class="btn btn-lime" href="#shop">تسوّق الآن</a>
+          <a class="btn btn-ghost" href="#categories">تصفح الفئات</a>
+        </div>
+        <div class="hero-points">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> طلب سريع عبر واتساب</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> تأكيد الطلب قبل الشحن</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> منتجات جديدة قريبًا</span>
+        </div>
+      </div>
+      <figure class="hero-card" style="margin:0">
+        <img id="heroImg" src="assets/product-nike-mercurial.jpg" alt="حذاء Nike Mercurial Vapor 16 Elite FG بلون Ocean Cube ووردي">
+        <figcaption class="hc-row">
+          <b id="heroName"><span dir="ltr">Nike Mercurial Vapor 16 Elite FG</span><br>مقاس 39 — قطعة واحدة</b>
+          <span class="hc-price" id="heroPrice">16,500 ريال يمني</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- categories -->
+  <section id="categories">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>فئات <span class="hl">المتجر</span></h2>
+          <p>اختر فئة لعرض منتجاتها</p>
+        </div>
+      </div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <!-- products -->
+  <section id="shop">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="shopTitle">المنتجات <span class="hl">المتوفرة</span></h2>
+          <p id="shopSub">كل الأسعار بالريال اليمني</p>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="ابحث عن منتج…" aria-label="البحث عن منتج">
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- how to order -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>طريقة <span class="hl">الطلب</span></h2>
+          <p>ثلاث خطوات بسيطة ويصلك تأكيد طلبك</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><b>اختر المنتج والمقاس</b><p>تصفح المنتجات المتوفرة واختر المقاس المناسب، ثم أضفه إلى السلة أو اطلبه مباشرة.</p></div>
+        <div class="step"><div class="num">2</div><b>أرسل الطلب واتساب</b><p>اضغط زر الطلب وستصلنا رسالة جاهزة فيها اسم المنتج والمقاس والسعر، مع اسمك ومدينتك.</p></div>
+        <div class="step"><div class="num">3</div><b>نؤكد معك التفاصيل</b><p>نرد عليك في واتساب لتأكيد التوفر وطريقة الدفع والتوصيل قبل إرسال طلبك.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top" aria-label="AF Sport">
+          <img src="assets/logo.jpg" alt="شعار AF Sport">
+          <span class="name"><b>AF <span>SPORT</span></b><small>أحذية وملابس رياضية</small></span>
+        </a>
+        <p>متجر رياضي للأحذية والتيشيرتات والملابس الرياضية. للطلب والاستفسار تواصل معنا عبر واتساب.</p>
+      </div>
+      <a class="btn btn-lime" id="footWa" href="#" target="_blank" rel="noopener noreferrer">تواصل عبر واتساب</a>
+    </div>
+    <div class="copy">
+      <span>© <span id="year"></span> AF Sport — جميع الحقوق محفوظة</span>
+      <span id="currencyFooter">الأسعار بالريال اليمني</span>
+    </div>
+  </div>
+</footer>
+
+<!-- cart -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="سلة التسوق" aria-hidden="true">
+  <div class="drawer-head">
+    <b>سلة التسوق</b>
+    <button class="close-btn" id="closeCart" type="button" aria-label="إغلاق السلة">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div id="cartItems"></div>
+    <form id="orderForm" autocomplete="on">
+      <div class="field">
+        <label for="custName">الاسم</label>
+        <input id="custName" name="name" type="text" placeholder="اسمك الكريم">
+      </div>
+      <div class="field">
+        <label for="custCity">المدينة / الحي</label>
+        <input id="custCity" name="city" type="text" placeholder="مثال: الرياض — حي النرجس">
+      </div>
+      <div class="field">
+        <label>طريقة الدفع</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="radio" name="payMethod" value="الدفع عند الاستلام" checked> الدفع عند الاستلام</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="radio" name="payMethod" value="تحويل الكريمي"> تحويل الكريمي</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="radio" name="payMethod" value="تحويل بنكي"> تحويل بنكي</label>
+      </div>
+      <div class="field">
+        <label for="custNotes">ملاحظات (اختياري)</label>
+        <textarea id="custNotes" rows="2" placeholder="أي تفاصيل إضافية عن الطلب"></textarea>
+      </div>
+    </form>
+  </div>
+  <div class="drawer-foot">
+    <div class="total-row"><span>المجموع</span><span id="cartTotal">0 ريال يمني</span></div>
+    <p class="total-note">رسوم التوصيل تُؤكَّد معك عبر واتساب، وتفاصيل التحويل نرسلها لك هناك قبل إتمام الطلب.</p>
+    <a class="btn-wa-big" id="checkoutBtn" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      إرسال الطلب عبر واتساب
+    </a>
+    <button type="button" class="btn-copy" id="copyOrder">إذا لم يفتح واتساب: انسخ نص الطلب</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"><span id="toastText"></span></div>
+
+<script>
+var WA_NUMBER = ["967", "775", "304", "756"].join("");
+var CURRENCY = "ريال يمني"; /* تُحدّث من store_settings إن وُجدت */
+
+/* Supabase: المنتجات تُدار من لوحة التحكم admin.html وتظهر هنا مباشرة.
+   المفتاح القابل للنشر مخصص للمتصفح، والحماية من سياسات RLS. */
+var SUPABASE_URL = "https://gqjrwicsncaeqoltatxu.supabase.co";
+var SUPABASE_KEY = "sb_publishable_y3X4lFNIvPwugq9TIYCB7g_W6hRWNFU";
+
+var CATEGORIES = [
+  { id:"all",    name:"كل المنتجات",   desc:"جميع منتجات المتجر",
+    icon:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
+  { id:"shoes",  name:"أحذية",         desc:"أحذية كرة قدم وجري",
+    icon:'<path d="M2 17c3-.4 6.5-1.2 9-3l4.5-4.2c.7-.7 1.8-.8 2.6-.3L21 11c.6.4 1 1 1 1.8V17"/><path d="M2 17v2.2c0 .5.4.8.9.8h18.2c.5 0 .9-.3.9-.8V17"/><path d="M2 17h20"/>' },
+  { id:"shirts", name:"تيشيرتات",      desc:"تيشيرتات وقمصان رياضية",
+    icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' },
+  { id:"wear",   name:"ملابس رياضية",  desc:"أطقم وشورتات وبنطلونات",
+    icon:'<path d="M7 3h10l1 8-4.2 1L12 8l-1.8 4L6 11 7 3Z"/><path d="M6 11l-1 10h5l2-6 2 6h5l-1-10"/>' },
+  { id:"acc",    name:"إكسسوارات",     desc:"جوارب وحقائب ولوازم",
+    icon:'<path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' }
+];
+
+/* منتج احتياطي يظهر إذا كان جدول Supabase فارغًا أو فشل الاتصال */
+var FALLBACK_PRODUCTS = [
+  {
+    id: "nike-mercurial-vapor-16",
+    name: "Nike Mercurial Vapor 16 Elite FG - Ocean Cube/Pink Blast",
+    nameAr: "حذاء كرة قدم نايكي ميركوريال",
+    category: "shoes",
+    categoryName: "أحذية كرة قدم",
+    price: 16500,
+    oldPrice: null,
+    sizes: ["39"],
+    stock: 1,
+    featured: true,
+    image: "assets/product-nike-mercurial.jpg",
+    images: ["assets/product-nike-mercurial.jpg"],
+    alt: "حذاء Nike Mercurial Vapor 16 Elite FG بلون Ocean Cube مع لمسات وردية",
+    desc: "حذاء كرة قدم خفيف للملاعب العشبية، بلون Ocean Cube مع لمسات Pink Blast الوردية."
+  }
+];
+
+var PRODUCTS = FALLBACK_PRODUCTS.slice();
+var state = { category: "all", query: "", cart: [], selectedSize: {}, selectedImage: {} };
+
+function fmt(n){ return n.toLocaleString("ar-YE-u-nu-latn") + " " + CURRENCY; }
+function waLink(text){
+  return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
+}
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function selectedSizeOf(p){
+  var s = state.selectedSize[p.id];
+  if (s && p.sizes.indexOf(s) !== -1) return s;
+  return p.sizes.length ? p.sizes[0] : "";
+}
+
+function selectedPayment(){var r=document.querySelector('input[name="payMethod"]:checked');return r?r.value:"";}
+function orderMessage(items, name, city, notes, payment){
+  var lines = ["السلام عليكم، أبغى أطلب من متجر AF Sport:", ""];
+  var total = 0;
+  items.forEach(function(it, i){
+    lines.push((i+1) + ". " + it.name);
+    var parts = [];
+    if (it.size) parts.push("المقاس: " + it.size);
+    parts.push("الكمية: " + it.qty);
+    parts.push("السعر: " + it.price.toLocaleString("en-US") + " " + CURRENCY);
+    lines.push("   " + parts.join(" | "));
+    total += it.price * it.qty;
+  });
+  lines.push("", "المجموع: " + total.toLocaleString("en-US") + " " + CURRENCY);
+  if (name)  lines.push("الاسم: " + name);
+  if (city)  lines.push("المدينة / الحي: " + city);
+  if (payment) lines.push("طريقة الدفع: " + payment);
+  if (notes) lines.push("ملاحظات: " + notes);
+  lines.push("", "بانتظار تأكيد الطلب وطريقة الدفع والتوصيل، شكرًا لكم.");
+  return lines.join("\n");
+}
+
+/* ---------- Supabase ---------- */
+var CATEGORY_ALIASES = { tshirts:"shirts", tshirt:"shirts", sportswear:"wear", accessories:"acc", accessory:"acc" };
+function categoryNameOf(id){
+  var c = CATEGORIES.filter(function(x){ return x.id === id; })[0];
+  return c ? c.name : id;
+}
+function mapRow(row){
+  var cat = String(row.category || "shoes").trim();
+  cat = CATEGORY_ALIASES[cat] || cat;
+  var sizes = String(row.sizes || "").split(/[,،\/\s]+/).filter(Boolean);
+  var stock = Number(row.stock);
+  var imgs = [];
+  if (Array.isArray(row.image_urls)) imgs = row.image_urls.filter(function(u){ return typeof u === "string" && u.trim(); });
+  if (!imgs.length && row.image_url) imgs = [row.image_url];
+  if (!imgs.length) imgs = ["assets/logo.jpg"];
+  return {
+    id: String(row.id),
+    name: row.name || "",
+    nameAr: "",
+    category: cat,
+    categoryName: categoryNameOf(cat),
+    price: Number(row.price) || 0,
+    oldPrice: row.old_price != null ? Number(row.old_price) : null,
+    sizes: sizes,
+    stock: isNaN(stock) ? 1 : stock,
+    featured: !!row.featured,
+    image: imgs[0],
+    images: imgs,
+    alt: row.name || "منتج AF Sport",
+    desc: row.description || ""
+  };
+}
+function applySettings(row){
+  if (!row) return;
+  var num = String(row.whatsapp_number || "").replace(/\D/g, "");
+  if (num.length >= 7) WA_NUMBER = num;
+  var cur = String(row.currency_label || "").trim();
+  if (cur) CURRENCY = cur;
+  var general = waLink("السلام عليكم، عندي استفسار عن منتجات متجر AF Sport.");
+  document.getElementById("headWa").href = general;
+  document.getElementById("footWa").href = general;
+  document.getElementById("shopSub").textContent = "كل الأسعار بـ" + CURRENCY;
+  document.getElementById("currencyFooter").textContent = "الأسعار بـ" + CURRENCY;
+  renderProducts(); renderCart();
+  if (PRODUCTS[0]) updateHero(PRODUCTS[0]);
+}
+function loadSettings(){
+  if (!window.fetch) return;
+  fetch(SUPABASE_URL + "/rest/v1/store_settings?select=whatsapp_number,currency_label&id=eq.1", {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+  }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(rows){ if (rows && rows[0]) applySettings(rows[0]); })
+    .catch(function(){ /* تبقى القيم الاحتياطية */ });
+}
+function loadRemoteProducts(){
+  if (!window.fetch) return;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 9000) : null;
+  fetch(SUPABASE_URL + "/rest/v1/products?select=*&active=eq.true&order=featured.desc,created_at.desc", {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(r){
+    if (timer) clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(rows){
+    if (!rows || !rows.length) return; /* الجدول فارغ: يبقى المنتج الاحتياطي */
+    PRODUCTS = rows.map(mapRow);
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
+renderCats();
+    renderProducts();
+    updateHero(PRODUCTS[0]);
+  }).catch(function(){ /* فشل الاتصال: يبقى المنتج الاحتياطي */ });
+}
+function updateHero(p){
+  if (!p) return;
+  var img = document.getElementById("heroImg");
+  img.src = p.image;
+  img.alt = p.alt;
+  var sub = p.sizes.length ? "المقاسات: " + p.sizes.join("، ") : "متوفر الآن";
+  if (p.stock === 1) sub += " — قطعة واحدة";
+  else if (p.stock > 1) sub += " — المتوفر " + p.stock;
+  document.getElementById("heroName").innerHTML =
+    '<span dir="auto">' + esc(p.nameAr || p.name) + "</span><br>" + esc(sub);
+  document.getElementById("heroPrice").textContent = fmt(p.price);
+}
+
+/* categories */
+function renderCats(){
+  var box = document.getElementById("cats");
+  box.innerHTML = CATEGORIES.slice(1).map(function(c){
+    var count = PRODUCTS.filter(function(p){ return p.category === c.id; }).length;
+    var tag = count ? '<span class="tag on">متوفر الآن</span>' : '<span class="tag">قريبًا</span>';
+    return '<button type="button" class="cat' + (state.category === c.id ? " active" : "") +
+      '" data-cat="' + c.id + '" aria-pressed="' + (state.category === c.id) + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + c.icon + "</svg>" +
+      "<b>" + esc(c.name) + "</b><small>" + esc(c.desc) + "</small>" + tag + "</button>";
+  }).join("");
+  box.querySelectorAll(".cat").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.category = (state.category === btn.dataset.cat) ? "all" : btn.dataset.cat;
+      renderCats(); renderProducts();
+      document.getElementById("shop").scrollIntoView({ behavior:"smooth" });
+    });
+  });
+}
+
+/* products */
+var WA_ICON = '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
+
+function renderProducts(){
+  var grid = document.getElementById("grid");
+  var cat = CATEGORIES.filter(function(c){ return c.id === state.category; })[0];
+  document.getElementById("shopTitle").innerHTML =
+    (state.category === "all" ? 'المنتجات <span class="hl">المتوفرة</span>' : esc(cat.name) + ' <span class="hl">المتوفرة</span>');
+
+  var list = PRODUCTS.filter(function(p){
+    var inCat = state.category === "all" || p.category === state.category;
+    var q = state.query.trim().toLowerCase();
+    var inQ = !q || (p.name + " " + p.nameAr + " " + p.categoryName + " " + p.desc).toLowerCase().indexOf(q) !== -1;
+    return inCat && inQ;
+  });
+
+  if (!list.length){
+    var msg = state.query.trim()
+      ? { t:"لا توجد نتائج مطابقة", p:"جرّب كلمة بحث مختلفة أو تصفح كل المنتجات." }
+      : { t:"منتجات " + cat.name + " قادمة قريبًا", p:"نجهّز هذه الفئة الآن. تابعنا، أو اسألنا عبر واتساب عن المنتج اللي تدور عليه." };
+    grid.innerHTML = '<div class="empty"><b>' + esc(msg.t) + "</b><p>" + esc(msg.p) + "</p></div>";
+    return;
+  }
+
+  grid.innerHTML = list.map(function(p){
+    var size = selectedSizeOf(p);
+    var soldOut = p.stock <= 0;
+    var direct = waLink(orderMessage(
+      [{ name:p.name, size:size, qty:1, price:p.price }], "", "", ""));
+    var stockTxt = soldOut ? "نفدت الكمية"
+      : p.stock === 1 ? "قطعة واحدة فقط" : "المتوفر: " + p.stock + " قطع";
+    var badge = soldOut ? '<span class="badge sold">نفدت الكمية</span>'
+      : p.featured ? '<span class="badge">منتج مميز</span>'
+      : '<span class="badge">متوفر الآن</span>';
+    var title = p.nameAr
+      ? esc(p.nameAr) + '<br><span class="en">' + esc(p.name) + "</span>"
+      : '<span dir="auto">' + esc(p.name) + "</span>";
+    var sizeRow = p.sizes.length
+      ? '<div class="size-row">المقاس:' + p.sizes.map(function(s){
+          return '<button type="button" class="size-btn" data-size-for="' + esc(p.id) +
+            '" data-size="' + esc(s) + '" aria-pressed="' + (s === size) + '">' + esc(s) + "</button>";
+        }).join("") + "</div>"
+      : "";
+    var oldPrice = (p.oldPrice && p.oldPrice > p.price)
+      ? '<span class="old-price">' + p.oldPrice.toLocaleString("en-US") + "</span>" : "";
+    var orderBtn = soldOut
+      ? '<span class="btn-order disabled" aria-disabled="true">' + WA_ICON + "نفدت الكمية</span>"
+      : '<a class="btn-order" href="' + direct + '" target="_blank" rel="noopener noreferrer">' + WA_ICON + "اطلب واتساب</a>";
+    var imgs = (p.images && p.images.length) ? p.images : [p.image];
+    var curImg = state.selectedImage[p.id];
+    if (imgs.indexOf(curImg) === -1) curImg = imgs[0];
+    var thumbs = imgs.length > 1 ? '<div class="thumbs">' + imgs.map(function(u){
+        return '<button type="button" class="thumb" data-thumb-for="' + esc(p.id) + '" data-thumb="' + esc(u) +
+          '" aria-pressed="' + (u === curImg) + '" aria-label="عرض صورة أخرى للمنتج"><img src="' + esc(u) + '" alt="" loading="lazy"></button>';
+      }).join("") + "</div>" : "";
+    return '<article class="card">' +
+      '<div class="ph"><img src="' + esc(curImg) + '" alt="' + esc(p.alt) + '" loading="lazy">' + badge + "</div>" + thumbs +
+      '<div class="body">' +
+        '<span class="cat-name">' + esc(p.categoryName) + "</span>" +
+        "<h3>" + title + "</h3>" +
+        (p.desc ? '<p class="desc">' + esc(p.desc) + "</p>" : "") +
+        sizeRow +
+        '<div class="price-row"><span class="price">' + p.price.toLocaleString("en-US") +
+          ' <small>' + esc(CURRENCY) + '</small>' + oldPrice + "</span>" +
+        '<span class="stock">' + stockTxt + "</span></div>" +
+        '<div class="actions">' + orderBtn +
+          '<button type="button" class="btn-cart" data-add="' + esc(p.id) + '"' +
+            (soldOut ? " disabled" : "") + ">أضف للسلة</button>" +
+        "</div>" +
+        (soldOut ? "" :
+          '<button type="button" class="btn-copy-order" data-copy-order="' + esc(p.id) + '">إذا لم يفتح واتساب: انسخ نص الطلب</button>') +
+      "</div></article>";
+  }).join("");
+
+  grid.querySelectorAll("[data-size-for]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.selectedSize[btn.dataset.sizeFor] = btn.dataset.size;
+      renderProducts();
+    });
+  });
+  grid.querySelectorAll("[data-thumb-for]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.selectedImage[btn.dataset.thumbFor] = btn.dataset.thumb;
+      renderProducts();
+    });
+  });
+  grid.querySelectorAll("[data-add]").forEach(function(btn){
+    btn.addEventListener("click", function(){ addToCart(btn.dataset.add); });
+  });
+  grid.querySelectorAll("[data-copy-order]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var prod = PRODUCTS.filter(function(x){ return x.id === btn.dataset.copyOrder; })[0];
+      if (!prod) return;
+      copyText(orderMessage(
+        [{ name:prod.name, size:selectedSizeOf(prod), qty:1, price:prod.price }], "", "", ""),
+        function(){ toast("تم نسخ الطلب، الصقه في <b>واتساب</b> وأرسله"); });
+    });
+  });
+}
+
+/* cart */
+function addToCart(id){
+  var p = PRODUCTS.filter(function(x){ return x.id === id; })[0];
+  if (!p || p.stock <= 0) return;
+  var size = selectedSizeOf(p);
+  var key = p.id + "|" + size;
+  var inCart = state.cart.reduce(function(s,i){ return s + (i.id === p.id ? i.qty : 0); }, 0);
+  if (inCart >= p.stock){
+    toast(p.stock === 1 ? "المتوفر <b>قطعة واحدة</b> فقط من هذا المنتج"
+                        : "وصلت للحد المتوفر: <b>" + p.stock + "</b> قطع");
+    openCart();
+    return;
+  }
+  var existing = state.cart.filter(function(i){ return i.key === key; })[0];
+  if (existing) existing.qty++;
+  else state.cart.push({ key:key, id:p.id, name:p.name, size:size, price:p.price, qty:1, image:p.image, alt:p.alt });
+  renderCart();
+  openCart();
+}
+
+function renderCart(){
+  var box = document.getElementById("cartItems");
+  var count = state.cart.reduce(function(s,i){ return s + i.qty; }, 0);
+  var total = state.cart.reduce(function(s,i){ return s + i.price * i.qty; }, 0);
+  document.getElementById("cartCount").textContent = count;
+  document.getElementById("cartTotal").textContent = fmt(total);
+
+  if (!state.cart.length){
+    box.innerHTML = '<div class="cart-empty">سلتك فارغة حاليًا.<br>تصفح المنتجات وأضف ما يعجبك.</div>';
+  } else {
+    box.innerHTML = state.cart.map(function(i){
+      return '<div class="cart-item"><img src="' + esc(i.image) + '" alt="' + esc(i.alt) + '">' +
+        '<div class="ci-info"><b><span dir="auto">' + esc(i.name) + "</span></b>" +
+        "<small>" + (i.size ? "المقاس: " + esc(i.size) + " | " : "") + "الكمية: " + i.qty + "</small>" +
+        '<div class="ci-price">' + fmt(i.price * i.qty) + "</div></div>" +
+        '<button type="button" class="remove" data-remove="' + esc(i.key) + '" aria-label="حذف المنتج من السلة">حذف</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-remove]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.cart = state.cart.filter(function(i){ return i.key !== btn.dataset.remove; });
+        renderCart();
+      });
+    });
+  }
+  updateCheckout();
+}
+
+function updateCheckout(){
+  var btn = document.getElementById("checkoutBtn");
+  var name = document.getElementById("custName").value.trim();
+  var city = document.getElementById("custCity").value.trim();
+  var notes = document.getElementById("custNotes").value.trim();
+  if (!state.cart.length){
+    btn.setAttribute("aria-disabled", "true");
+    btn.href = "#";
+    return;
+  }
+  btn.removeAttribute("aria-disabled");
+  btn.href = waLink(orderMessage(state.cart, name, city, notes, selectedPayment()));
+}
+
+function openCart(){
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("drawer").setAttribute("aria-hidden", "false");
+  document.getElementById("overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeCart(){
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawer").setAttribute("aria-hidden", "true");
+  document.getElementById("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+var toastTimer;
+function toast(html){
+  var t = document.getElementById("toast");
+  document.getElementById("toastText").innerHTML = html;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* نسخ نص الطلب كبديل إذا تعذّر فتح واتساب */
+function copyText(text, done){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ copyTextFallback(text, done); });
+  } else {
+    copyTextFallback(text, done);
+  }
+}
+function copyTextFallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (err) {}
+  document.body.removeChild(ta);
+  done();
+}
+document.getElementById("copyOrder").addEventListener("click", function(){
+  if (!state.cart.length){ toast("سلتك <b>فارغة</b> حاليًا"); return; }
+  var msg = orderMessage(state.cart,
+    document.getElementById("custName").value.trim(),
+    document.getElementById("custCity").value.trim(),
+    document.getElementById("custNotes").value.trim(), selectedPayment());
+  copyText(msg, function(){ toast("تم نسخ الطلب، الصقه في <b>واتساب</b> وأرسله"); });
+});
+
+/* init */
+var generalMsg = waLink("السلام عليكم، عندي استفسار عن منتجات متجر AF Sport.");
+document.getElementById("headWa").href = generalMsg;
+document.getElementById("footWa").href = generalMsg;
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("openCart").addEventListener("click", openCart);
+document.getElementById("closeCart").addEventListener("click", closeCart);
+document.getElementById("overlay").addEventListener("click", closeCart);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeCart(); });
+document.getElementById("searchInput").addEventListener("input", function(e){
+  state.query = e.target.value; renderProducts();
+});
+document.querySelectorAll('input[name="payMethod"]').forEach(function(r){r.addEventListener("change", updateCheckout);});
+["custName","custCity","custNotes"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", updateCheckout);
+});
+renderCats();
+renderProducts();
+renderCart();
+loadSettings();
+loadRemoteProducts();
+</script>
+</body>
+</html>
