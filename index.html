@@ -1139,5 +1139,46 @@ new MutationObserver(convert).observe(document.body,{childList:true,subtree:true
 convert();
 })();
 </script>
+     <!-- AF Currency Fix v2 -->
+<script>
+(function(){
+if(window.__afCur2)return;window.__afCur2=1;
+var cur=localStorage.getItem("af_cur")||"YER";
+function norm(s){return s.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
+.replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
+function fmt(yer){
+if(cur==="SAR")return (yer/140).toLocaleString("en-US",{maximumFractionDigits:2})+" ر.س";
+if(cur==="USD")return (yer/525).toLocaleString("en-US",{maximumFractionDigits:2})+" $";
+return yer.toLocaleString("en-US")+" ريال يمني";
+}
+var obs;
+function convert(){
+if(obs)obs.disconnect();
+document.querySelectorAll("body *").forEach(function(el){
+if(el.children.length||el.closest("#af-cur,#af-sheet,#af-nav,#af-size,script,style,select,option"))return;
+var t=norm(el.textContent||"").trim();
+if(el.dataset.afYer){el.textContent=fmt(parseFloat(el.dataset.afYer));return;}
+var m=t.match(/([\d,]+(?:\.\d+)?)/);
+if(!m)return;
+var val=parseFloat(m[1].replace(/,/g,""));
+var hasCur=/(ريال|ر\.س|ر\.ي|YER|SAR|﷼)/.test(t);
+var isPrice=/price|سعر/i.test(el.className||"");
+var inCard=!!el.closest(".card");
+if((hasCur||isPrice||(inCard&&val>=500))&&val>=100&&t.length<40){
+el.dataset.afYer=val;el.textContent=fmt(val);
+}
+});
+if(obs)obs.observe(document.body,{childList:true,subtree:true});
+}
+function setCur(c){cur=c;localStorage.setItem("af_cur",c);convert();}
+document.addEventListener("click",function(e){
+var b=e.target.closest("#af-sheet button[data-c],#af-cur button[data-cur]");
+if(b){setCur(b.dataset.c||b.dataset.cur);}
+},true);
+obs=new MutationObserver(function(){convert();});
+obs.observe(document.body,{childList:true,subtree:true});
+convert();setTimeout(convert,1500);setTimeout(convert,3500);
+})();
+</script>
 </body>
 </html>
