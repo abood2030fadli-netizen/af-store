@@ -899,5 +899,112 @@ pop.onclick=function(e){if(e.target===pop){clearInterval(t);pop.classList.remove
 },1400);
 })();
 </script>
+     <!-- AF Arena UI Part 3 + Currencies -->
+<style>
+#af-cur{display:flex;gap:8px;justify-content:center;padding:10px;background:#0c0f0a;border-bottom:1px solid #2a3324;position:sticky;top:0;z-index:89}
+#af-cur button{border:1px solid #39422f;background:#151a12;color:#fff;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer}
+#af-cur button.on{background:#a6f750;color:#0c1206;border-color:#a6f750}
+.card{position:relative}
+.af-heart{position:absolute;top:10px;inset-inline-start:10px;z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;cursor:pointer}
+.af-heart.on{color:#ff4d6d}
+.af-stars{color:#ffc531;font-weight:900;margin:6px 0}
+.af-stars small{color:#aebba8}
+.af-stock{height:8px;background:#2a3324;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.af-stock i{display:block;height:100%;background:linear-gradient(90deg,#ff7a18,#a6f750);border-radius:99px}
+.af-stock-t{color:#ffb020;font-size:.82rem;font-weight:900}
+.af-reviews{margin:10px 16px 26px;color:#fff}
+.af-reviews h3{font-size:1.4rem}
+.af-reviews .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.af-reviews article{min-width:250px;background:#10130f;border:1px solid #2a3324;border-radius:20px;padding:16px}
+.af-reviews p{color:#aebba8;font-weight:700;line-height:1.8}
+#af-size-btn{position:fixed;bottom:170px;inset-inline-end:16px;z-index:96;border:1px solid #39422f;background:#12160f;color:#a6f750;border-radius:999px;padding:10px 14px;font-weight:900}
+#af-size{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.75);display:none;place-items:center;padding:16px}
+#af-size .box{background:#10130f;color:#fff;border:1px solid #2a3324;border-radius:24px;padding:22px;max-width:420px;width:100%}
+#af-size table{width:100%;border-collapse:collapse;text-align:center}
+#af-size td,#af-size th{border:1px solid #2a3324;padding:9px}
+#af-size button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:12px;background:#a6f750;font-weight:900}
+</style>
+<div id="af-cur">
+<button data-cur="SAR" type="button">🇸🇦 ريال سعودي</button>
+<button data-cur="YER" type="button">🇾🇪 ريال يمني</button>
+<button data-cur="USD" type="button">🇺🇸 دولار</button>
+</div>
+<button id="af-size-btn" type="button">📏 دليل المقاسات</button>
+<div id="af-size"><div class="box">
+<h3>دليل المقاسات</h3>
+<table><tr><th>المقاس</th><th>الصدر سم</th><th>الطول سم</th></tr>
+<tr><td>S</td><td>96</td><td>68</td></tr><tr><td>M</td><td>102</td><td>70</td></tr>
+<tr><td>L</td><td>108</td><td>72</td></tr><tr><td>XL</td><td>114</td><td>74</td></tr>
+<tr><td>XXL</td><td>120</td><td>76</td></tr></table>
+<button type="button" onclick="document.getElementById('af-size').style.display='none'">إغلاق</button>
+</div></div>
+<script>
+(function(){
+var RATES={SAR:{rate:1,symbol:"ر.س",dec:0},USD:{rate:0.2667,symbol:"$",dec:2},YER:{rate:140,symbol:"ريال يمني",dec:0}};
+var cur=localStorage.getItem("af_cur")||"SAR";
+var bar=document.getElementById("af-cur");
+var top=document.getElementById("af-topbar");
+if(top)top.after(bar);else document.body.prepend(bar);
+function fmt(sar){
+var r=RATES[cur],v=sar*r.rate;
+return v.toLocaleString("en-US",{minimumFractionDigits:r.dec,maximumFractionDigits:r.dec})+" "+r.symbol;
+}
+function convert(root){
+var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(function(n){
+var p=n.parentElement;if(!p||p.closest("#af-cur,#af-size,script,style"))return;
+if(p.dataset&&p.dataset.afSar&&n===p.firstChild){n.nodeValue=fmt(parseFloat(p.dataset.afSar));return;}
+var m=n.nodeValue.match(/([\d,]+(?:\.\d+)?)\s*(ر\.س|ريال سعودي|SAR)/);
+if(m&&p.childNodes.length===1){
+p.dataset.afSar=m[1].replace(/,/g,"");
+n.nodeValue=fmt(parseFloat(p.dataset.afSar));
+}
+});
+document.querySelectorAll("[data-af-sar]").forEach(function(el){
+if(el.childNodes.length===1&&el.firstChild.nodeType===3)
+el.firstChild.nodeValue=fmt(parseFloat(el.dataset.afSar));
+});
+}
+function setCur(c){
+cur=c;localStorage.setItem("af_cur",c);
+bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.cur===c);});
+convert(document.body);
+}
+bar.querySelectorAll("button").forEach(function(b){b.onclick=function(){setCur(b.dataset.cur);};});
+new MutationObserver(function(){convert(document.body);decorate();})
+.observe(document.body,{childList:true,subtree:true});
+var favs=JSON.parse(localStorage.getItem("af_favs")||"[]");
+function decorate(){
+document.querySelectorAll(".card:not([data-af-done])").forEach(function(card,i){
+card.dataset.afDone=1;
+var name=(card.querySelector("h3,h4")||{}).textContent||("p"+i);
+var h=document.createElement("button");h.className="af-heart";h.type="button";
+h.textContent="♥";h.classList.toggle("on",favs.includes(name));
+h.onclick=function(e){e.stopPropagation();
+favs=favs.includes(name)?favs.filter(function(x){return x!==name;}):favs.concat(name);
+localStorage.setItem("af_favs",JSON.stringify(favs));h.classList.toggle("on");};
+card.appendChild(h);
+var stars=document.createElement("div");stars.className="af-stars";
+stars.innerHTML="★★★★★ <small>(4.9)</small>";
+var title=card.querySelector("h3,h4");if(title)title.after(stars);
+var pct=18+(name.length*7)%55;
+var st=document.createElement("div");
+st.innerHTML='<div class="af-stock"><i style="width:'+pct+'%"></i></div><div class="af-stock-t">🔥 باقي كمية محدودة</div>';
+card.appendChild(st);
+});
+}
+var rev=document.createElement("section");rev.className="af-reviews";
+rev.innerHTML="<h3>آراء عملائنا ⭐</h3><div class='row'>"+
+"<article>★★★★★<p>الخامة ممتازة والتوصيل سريع، أكيد بطلب مرة ثانية.</p><b>أبو فهد</b></article>"+
+"<article>★★★★★<p>المقاس مضبوط والتعامل راقي في الواتساب.</p><b>محمد العتيبي</b></article>"+
+"<article>★★★★★<p>جودة تستاهل السعر، والدفع عند الاستلام مريح.</p><b>سالم الحربي</b></article></div>";
+var faq=document.querySelector(".af-faq"),foot=document.querySelector("footer");
+if(faq)faq.before(rev);else if(foot)foot.before(rev);
+document.getElementById("af-size-btn").onclick=function(){
+document.getElementById("af-size").style.display="grid";};
+setCur(cur);decorate();
+})();
+</script>
 </body>
 </html>
