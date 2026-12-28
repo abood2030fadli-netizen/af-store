@@ -1006,5 +1006,99 @@ document.getElementById("af-size").style.display="grid";};
 setCur(cur);decorate();
 })();
 </script>
+     <!-- AF Arena UI Part 4: bottom nav + splash + new popup -->
+<style>
+body{padding-bottom:86px!important}
+#af-cur{display:none!important}
+#af-nav{position:fixed;bottom:10px;inset-inline:10px;z-index:110;background:rgba(16,19,15,.97);border:1px solid #2a3324;border-radius:24px;display:flex;justify-content:space-around;padding:8px 4px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#af-nav button{background:none;border:0;color:#dfe8d8;font-weight:900;font-size:.78rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#af-nav button span{font-size:1.35rem}
+#af-nav .hot{color:#ff4d6d}
+#af-sheet{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+#af-sheet .box{background:#10130f;width:100%;border-radius:26px 26px 0 0;padding:20px;border-top:1px solid #2a3324}
+#af-sheet button{width:100%;border:1px solid #2a3324;background:#151a12;color:#fff;border-radius:16px;padding:15px;margin:6px 0;font-weight:900;font-size:1rem;cursor:pointer}
+#af-splash{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 35%,#1d2a16,#070907 70%);display:grid;place-items:center;color:#fff;text-align:center;transition:.5s}
+#af-splash .logo{width:104px;height:104px;border-radius:28px;background:#0c0f0a;border:2px solid #a6f750;display:grid;place-items:center;font-size:2.2rem;font-weight:900;color:#a6f750;margin:auto}
+#af-splash .bar{width:150px;height:5px;background:#2a3324;border-radius:99px;margin:18px auto;overflow:hidden}
+#af-splash .bar i{display:block;height:100%;width:40%;background:#a6f750;border-radius:99px;animation:afload 1s infinite alternate}
+@keyframes afload{from{transform:translateX(90px)}to{transform:translateX(-90px)}}
+#af-new{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.72);display:none;place-items:center;padding:18px}
+#af-new .box{background:#10130f;border:1px solid #2a3324;border-radius:28px;padding:18px;max-width:400px;width:100%;color:#fff;text-align:center;position:relative}
+#af-new img{width:100%;height:320px;object-fit:cover;border-radius:20px}
+#af-new .x{position:absolute;top:10px;inset-inline-start:10px;width:38px;height:38px;border-radius:50%;border:0;background:#e63946;color:#fff;font-size:1.1rem;cursor:pointer;z-index:2}
+#af-new .dots{letter-spacing:4px;color:#a6f750;margin-top:8px}
+</style>
+<script>
+(function(){
+if(document.getElementById("af-nav"))return;
+var nav=document.createElement("nav");nav.id="af-nav";
+nav.innerHTML=
+'<button data-go="home"><span>🏠</span>الرئيسية</button>'+
+'<button data-go="cur"><span>💵</span>العملة</button>'+
+'<button data-go="offers" class="hot"><span>٪</span>العروض</button>'+
+'<button data-go="cart"><span>🛒</span>السلة</button>'+
+'<button data-go="account"><span>👤</span>حسابي</button>';
+document.body.appendChild(nav);
+var sheet=document.createElement("div");sheet.id="af-sheet";
+sheet.innerHTML='<div class="box"><button data-c="YER">🇾🇪 ريال يمني</button>'+
+'<button data-c="SAR">🇸🇦 ريال سعودي</button><button data-c="USD">🇺🇸 دولار</button></div>';
+document.body.appendChild(sheet);
+sheet.onclick=function(e){if(e.target===sheet)sheet.style.display="none";};
+sheet.querySelectorAll("button").forEach(function(b){
+b.onclick=function(){
+var old=document.querySelector('#af-cur button[data-cur="'+b.dataset.c+'"]');
+if(old)old.click();sheet.style.display="none";};
+});
+nav.querySelectorAll("button").forEach(function(b){
+b.onclick=function(){
+var go=b.dataset.go;
+if(go==="home")scrollTo({top:0,behavior:"smooth"});
+if(go==="cur")sheet.style.display="flex";
+if(go==="offers"){var s=document.querySelector(".af-sale");
+if(s)s.scrollIntoView({behavior:"smooth"});}
+if(go==="cart"){var c=document.getElementById("openCart");if(c)c.click();}
+if(go==="account"){
+var phone=localStorage.getItem("af_phone");
+if(phone)alert("أهلاً بك 👋\nرقمك: "+phone);
+else{var p=prompt("ادخل رقم هاتفك لتسجيل الدخول:");
+if(p){localStorage.setItem("af_phone",p);alert("تم تسجيل دخولك ✅");}}
+}
+};
+});
+if(!sessionStorage.getItem("af_splash")){
+sessionStorage.setItem("af_splash","1");
+var sp=document.createElement("div");sp.id="af-splash";
+sp.innerHTML='<div><div class="logo">AF</div><h2>متجر AF</h2>'+
+'<div>جاري تجهيز المتجر</div><div class="bar"><i></i></div></div>';
+document.body.appendChild(sp);
+setTimeout(function(){sp.style.opacity="0";
+setTimeout(function(){sp.remove();showNew();},500);},1600);
+}else{setTimeout(showNew,2500);}
+function showNew(){
+if(sessionStorage.getItem("af_new")||document.getElementById("af-new"))return;
+var imgs=[].slice.call(document.querySelectorAll(".card img")).slice(0,6);
+if(!imgs.length)return;
+sessionStorage.setItem("af_new","1");
+var box=document.createElement("div");box.id="af-new";
+box.innerHTML='<div class="box"><button class="x">✕</button>'+
+'<h3>🔥 جديدنا وصل</h3><p style="color:#aebba8;font-weight:700">اكتشف أحدث المنتجات لدينا</p>'+
+'<img alt=""><div class="name" style="font-weight:900;margin-top:10px"></div>'+
+'<div class="dots"></div></div>';
+document.body.appendChild(box);box.style.display="grid";
+var i=0,img=box.querySelector("img"),name=box.querySelector(".name"),dots=box.querySelector(".dots");
+function draw(){
+img.src=imgs[i].src;
+var card=imgs[i].closest(".card");
+name.textContent=card?((card.querySelector("h3,h4")||{}).textContent||""):"";
+dots.textContent=imgs.map(function(_,j){return j===i?"●":"○";}).join("");
+}
+draw();
+var timer=setInterval(function(){i=(i+1)%imgs.length;draw();},2600);
+box.querySelector(".x").onclick=function(){clearInterval(timer);box.remove();};
+img.onclick=function(){clearInterval(timer);box.remove();
+var card=imgs[i].closest(".card");if(card)card.scrollIntoView({behavior:"smooth"});};
+}
+})();
+</script>
 </body>
 </html>
