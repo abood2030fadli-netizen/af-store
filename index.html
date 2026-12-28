@@ -826,5 +826,78 @@ renderCart();
 loadSettings();
 loadRemoteProducts();
 </script>
+     <!-- AF Arena UI -->
+<style>
+body{background:#070907!important;color:#fff;padding-bottom:86px!important}
+section{padding:34px 0!important}
+#categories,#how{background:#070907}
+#shop{background:#0d100c!important;border-color:#232823!important}
+.sec-head h2{color:#fff}.sec-head p{color:#aebba8}
+.cats{display:flex!important;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{min-width:168px;background:#12160f!important;border-color:#2a3324!important;color:#fff}
+.cat small{color:#aebba8}.cat svg{stroke:#a6f750}
+.card{background:#12160f!important;border-color:#2a3324!important;color:#fff;border-radius:18px}
+.card .desc{color:#aebba8}.meta span{background:#1a2016;border-color:#2a3324}
+.size-btn{background:#1a2016;color:#fff;border-color:#39422f}
+.size-btn[aria-pressed="true"]{background:#a6f750;color:#0c1206;border-color:#a6f750}
+.price{color:#a6f750}.price small{color:#aebba8}
+.badge{background:#e63946!important;color:#fff!important}
+.search{background:#12160f;border-color:#2a3324}.search input{color:#fff}
+#af-loader{position:fixed;inset:0;background:#070907;z-index:999;display:grid;place-items:center;text-align:center;transition:.5s}
+#af-loader.hide{opacity:0;pointer-events:none}
+#af-loader img{width:110px;height:110px;border-radius:26px;margin:auto;animation:afp 1s infinite alternate}
+#af-loader b{display:block;font-size:1.6rem;font-style:italic;margin-top:14px}
+#af-loader b span{color:#a6f750}#af-loader small{color:#aebba8;font-weight:700}
+@keyframes afp{from{transform:scale(.96)}to{transform:scale(1.04)}}
+#af-pop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:998;display:none;place-items:center;padding:18px}
+#af-pop.show{display:grid}
+.af-pop-box{background:#10130f;border:1px solid #39422f;border-radius:26px;max-width:390px;width:100%;overflow:hidden;text-align:center}
+.af-pop-box img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.af-pop-box div{padding:18px}.af-pop-box h3{margin:0 0 6px;font-size:1.5rem}
+.af-pop-box p{margin:0 0 16px;color:#aebba8;font-weight:700}
+.af-pop-box button{background:#a6f750;border:0;border-radius:999px;padding:0 28px;font-weight:900}
+.af-brands{display:flex;gap:10px;overflow-x:auto;padding:18px 16px;background:#070907;scrollbar-width:none}
+.af-brands::-webkit-scrollbar{display:none}
+.af-brands span{flex:none;border:1px solid #39422f;color:#fff;border-radius:999px;padding:10px 24px;font-weight:900;font-style:italic;letter-spacing:.06em}
+.af-brands span:first-child{color:#a6f750}
+.af-sale{margin:6px 16px 0;background:linear-gradient(120deg,#a6f750,#5da312);color:#0c1206;border-radius:24px;padding:22px;text-align:center}
+.af-sale b{font-size:1.55rem;display:block}.af-sale a{display:inline-block;margin-top:12px;background:#070907;color:#a6f750;text-decoration:none;font-weight:900;border-radius:999px;padding:11px 26px}
+#af-bottom{position:fixed;bottom:0;inset-inline:0;z-index:95;background:rgba(7,9,7,.97);border-top:1px solid #2a3324;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+#af-bottom a,#af-bottom button{background:none;border:0;color:#c9d3c4;text-decoration:none;text-align:center;font-size:.72rem;font-weight:800;min-height:48px}
+#af-bottom i{display:block;font-style:normal;font-size:1.25rem;line-height:1.25}
+#af-bottom .on{color:#a6f750}
+</style>
+<div id="af-loader"><div><img src="assets/logo.jpg" alt="AF Sport"><b>AF <span>SPORT</span></b><small>جاري تجهيز المتجر…</small></div></div>
+<div id="af-pop"><div class="af-pop-box"><img id="af-pop-img" src="assets/logo.jpg" alt="جديدنا وصل"><div><h3>جديدنا وصل 🔥</h3><p>اكتشف أحدث المنتجات لدينا</p><button type="button" id="af-pop-close">تصفح الآن</button></div></div></div>
+<nav id="af-bottom">
+<a class="on" href="#top"><i>🏠</i>الرئيسية</a>
+<a href="#categories"><i>▦</i>الفئات</a>
+<a href="#shop"><i>٪</i>العروض</a>
+<button type="button" id="af-cart"><i>🛒</i>السلة</button>
+<a id="af-wa" href="#" target="_blank" rel="noopener"><i>💬</i>واتساب</a>
+</nav>
+<script>
+(function(){
+var brands=document.createElement("div");brands.className="af-brands";
+brands.innerHTML="<span>NIKE</span><span>ADIDAS</span><span>PUMA</span><span>LACOSTE</span><span>NEW BALANCE</span>";
+var hero=document.querySelector(".hero");if(hero)hero.after(brands);
+var sale=document.createElement("div");sale.className="af-sale";
+sale.innerHTML="<b>خصومات تصل إلى 45%</b>عروض خاصة لا تفوّت<br><a href='#shop'>استعرض الخصومات</a>";
+var shop=document.getElementById("shop");if(shop)shop.before(sale);
+document.getElementById("af-cart").onclick=function(){document.getElementById("openCart").click();};
+setTimeout(function(){
+document.getElementById("af-wa").href=document.getElementById("headWa").href;
+document.getElementById("af-loader").classList.add("hide");
+var imgs=[].map.call(document.querySelectorAll("#grid .card .ph img"),function(x){return x.src;});
+if(!imgs.length)imgs=["assets/logo.jpg"];
+var i=0,pop=document.getElementById("af-pop"),im=document.getElementById("af-pop-img");
+im.src=imgs[0];pop.classList.add("show");
+var t=setInterval(function(){i=(i+1)%imgs.length;im.src=imgs[i];},2200);
+document.getElementById("af-pop-close").onclick=function(){clearInterval(t);pop.classList.remove("show");};
+pop.onclick=function(e){if(e.target===pop){clearInterval(t);pop.classList.remove("show");}};
+},1400);
+})();
+</script>
 </body>
 </html>
