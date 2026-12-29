@@ -288,11 +288,7 @@ footer{background:var(--black);color:#fff;padding:44px 0 34px}
         </div>
       </div>
       <figure class="hero-card" style="margin:0">
-        <img id="heroImg" src="logo.js" alt="شعار AF Sport">
-        <figcaption class="hc-row">
-          <b id="heroName"><span dir="ltr">Nike Mercurial Vapor 16 Elite FG</span><br>مقاس 39 — قطعة واحدة</b>
-          <span class="hc-price" id="heroPrice">16,500 ريال يمني</span>
-        </figcaption>
+        <img id="heroImg" src="/logo.js" alt="شعار AF Sport">
       </figure>
     </div>
   </div>
@@ -619,7 +615,7 @@ renderCats();
   }).catch(function(){ /* فشل الاتصال: يبقى المنتج الاحتياطي */ });
 }
 function updateHero(p){
-  if (!p) return;
+  if (!p || !document.getElementById("heroPrice")) return;
   var img = document.getElementById("heroImg");
   img.src = p.image;
   img.alt = p.alt;
