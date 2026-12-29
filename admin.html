@@ -731,5 +731,72 @@ $("copySql").addEventListener("click", function(){
 /* init */
 setLoggedInUI(!!(session && session.access_token));
 </script>
+  <!-- AF Splash + New Arrivals v1 -->
+<style>
+#af-splash{position:fixed;inset:0;z-index:400;background:radial-gradient(circle at 50% 35%,#1c2b12,#0a0e08 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;color:#fff;text-align:center;padding:20px}
+#af-splash.hide{opacity:0;pointer-events:none}
+#af-splash .logo{width:110px;height:110px;border-radius:26px;background:#10160c;border:1px solid rgba(166,247,80,.4);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#a6f750;overflow:hidden}
+#af-splash .logo img{width:100%;height:100%;object-fit:cover}
+#af-splash h2{margin:0;font-size:28px}
+#af-splash p{margin:0;color:#cfe8b8}
+#af-splash .bar{width:180px;height:5px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+#af-splash .bar i{display:block;height:100%;width:0;background:#a6f750;border-radius:99px;transition:width .3s}
+#af-new{position:fixed;inset:0;z-index:390;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px}
+#af-new.show{display:flex}
+#af-new .box{background:#fff;color:#111;width:100%;max-width:380px;border-radius:22px;padding:16px;position:relative;text-align:center}
+#af-new .x{position:absolute;top:12px;inset-inline-start:12px;width:34px;height:34px;border:0;border-radius:50%;background:#e11d2e;color:#fff;font-size:17px;cursor:pointer;z-index:2}
+#af-new h3{margin:4px 0 2px;font-size:21px}
+#af-new .sub{color:#777;font-size:13px;margin-bottom:12px}
+#af-new .slide{position:relative;border-radius:16px;overflow:hidden;background:#eee;aspect-ratio:1}
+#af-new .slide img{width:100%;height:100%;object-fit:cover;display:block}
+#af-new .cap{position:absolute;bottom:0;inset-inline:0;padding:26px 12px 10px;color:#fff;font-weight:800;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+#af-new .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+#af-new .dots i{width:8px;height:8px;border-radius:99px;background:#ddd;transition:.3s}
+#af-new .dots i.on{width:22px;background:#e11d2e}
+</style>
+<script>
+(function(){
+if(window.__afSplash)return;window.__afSplash=1;
+var name=(document.title||"متجرنا").split("|")[0].trim();
+var sp=document.createElement("div");sp.id="af-splash";
+sp.innerHTML='<div class="logo">AF</div><h2>'+name+'</h2><p>جاري تجهيز المتجر</p><div class="bar"><i></i></div>';
+document.body.appendChild(sp);
+var bar=sp.querySelector(".bar i"),p=0;
+var iv=setInterval(function(){p=Math.min(p+Math.random()*22,92);bar.style.width=p+"%";},280);
+function done(){clearInterval(iv);bar.style.width="100%";
+setTimeout(function(){sp.classList.add("hide");setTimeout(function(){sp.remove();showNew();},500);},350);}
+if(document.readyState==="complete")setTimeout(done,900);
+else{window.addEventListener("load",function(){setTimeout(done,700);});setTimeout(done,3500);}
+
+function showNew(){
+if(sessionStorage.getItem("af_new_seen"))return;
+var imgs=[];
+document.querySelectorAll("img").forEach(function(img){
+if(img.closest("#af-nav,#af-sheet,header,#af-splash"))return;
+var src=img.currentSrc||img.src;
+if(!src||imgs.some(function(x){return x.src===src;}))return;
+var card=img.closest("div");
+var cap=img.alt||"";
+if(!cap&&card){var t=card.parentElement?card.parentElement.textContent.trim().split("\n")[0]:"";cap=t.slice(0,45);}
+imgs.push({src:src,cap:cap||"جديدنا وصل"});
+});
+imgs=imgs.slice(0,6);
+if(!imgs.length)return;
+sessionStorage.setItem("af_new_seen","1");
+var m=document.createElement("div");m.id="af-new";
+m.innerHTML='<div class="box"><button class="x">✕</button><h3>جديدنا وصل 🔥</h3><div class="sub">اكتشف أحدث المنتجات لدينا</div><div class="slide"><img><div class="cap"></div></div><div class="dots">'+imgs.map(function(){return "<i></i>";}).join("")+'</div></div>';
+document.body.appendChild(m);
+var im=m.querySelector(".slide img"),cap=m.querySelector(".cap"),dots=m.querySelectorAll(".dots i"),i=0,timer;
+function go(n){i=(n+imgs.length)%imgs.length;im.src=imgs[i].src;cap.textContent=imgs[i].cap;
+dots.forEach(function(d,j){d.classList.toggle("on",j===i);});}
+go(0);m.classList.add("show");
+timer=setInterval(function(){go(i+1);},3000);
+function close(){clearInterval(timer);m.remove();}
+m.querySelector(".x").onclick=close;
+m.onclick=function(e){if(e.target===m)close();};
+im.onclick=close;
+}
+})();
+</script>
 </body>
 </html>
