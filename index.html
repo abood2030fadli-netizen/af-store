@@ -256,6 +256,7 @@ footer{background:var(--black);color:#fff;padding:44px 0 34px}
       <a href="#how">طريقة الطلب</a>
     </nav>
     <div class="head-actions">
+      <button class="icon-btn" id="curToggle" type="button" aria-label="تغيير العملة">ريال يمني</button>
       <button class="icon-btn" id="openCart" type="button" aria-label="فتح سلة التسوق">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         السلة <span class="cart-count" id="cartCount">0</span>
@@ -323,6 +324,19 @@ footer{background:var(--black);color:#fff;padding:44px 0 34px}
         </label>
       </div>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- العروض والخصومات -->
+  <section id="offers">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>منتجات على <span class="hl">خصم</span></h2>
+          <p>جميع المنتجات التي عليها تخفيض، مع السعر القديم المشطوب والسعر الجديد</p>
+        </div>
+      </div>
+      <div class="grid" id="offersGrid"></div>
     </div>
   </section>
 
@@ -408,7 +422,35 @@ footer{background:var(--black);color:#fff;padding:44px 0 34px}
 
 <script>
 var WA_NUMBER = ["967", "775", "304", "756"].join("");
-var CURRENCY = "ريال يمني"; /* تُحدّث من store_settings إن وُجدت */
+/* -------------------- العملة -------------------- */
+/* سعر الصرف الوحيد — عدل هذه القيمة فقط لتتغير التحويل على كل الأسعار والسلة */
+var EXCHANGE_RATE = 140; /* 1 ريال سعودي = 140 ريال يمني */
+/* العملة المعروضة، تُحفظ اختيار الزائر: "YER" أو "SAR" */
+var CURRENCY = localStorage.getItem("af_cur") || "YER";
+
+function curLabel(){ return CURRENCY === "SAR" ? "ر.س" : "ريال يمني"; }
+function fmtNum(n){
+  var v = CURRENCY === "SAR" ? Number(n || 0) / EXCHANGE_RATE : Number(n || 0);
+  return v.toLocaleString("en-US", CURRENCY === "SAR" ? {minimumFractionDigits:2, maximumFractionDigits:2} : {});
+}
+function fmt(n){ return fmtNum(n) + " " + curLabel(); }
+
+function toggleCur(){
+  CURRENCY = CURRENCY === "YER" ? "SAR" : "YER";
+  localStorage.setItem("af_cur", CURRENCY);
+  updateCurUI();
+  renderProducts();
+  renderCart();
+  if (PRODUCTS[0]) updateHero(PRODUCTS[0]);
+}
+function updateCurUI(){
+  var el = document.getElementById("curToggle");
+  if (el) el.textContent = curLabel();
+  var f = document.getElementById("currencyFooter");
+  if (f) f.textContent = "الأسعار بـ" + curLabel();
+  var s = document.getElementById("shopSub");
+  if (s) s.textContent = "كل الأسعار بـ" + curLabel();
+}
 
 /* Supabase: المنتجات تُدار من لوحة التحكم admin.html وتظهر هنا مباشرة.
    المفتاح القابل للنشر مخصص للمتصفح، والحماية من سياسات RLS. */
@@ -418,14 +460,34 @@ var SUPABASE_KEY = "sb_publishable_y3X4lFNIvPwugq9TIYCB7g_W6hRWNFU";
 var CATEGORIES = [
   { id:"all",    name:"كل المنتجات",   desc:"جميع منتجات المتجر",
     icon:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
-  { id:"shoes",  name:"أحذية",         desc:"أحذية كرة قدم وجري",
-    icon:'<path d="M2 17c3-.4 6.5-1.2 9-3l4.5-4.2c.7-.7 1.8-.8 2.6-.3L21 11c.6.4 1 1 1 1.8V17"/><path d="M2 17v2.2c0 .5.4.8.9.8h18.2c.5 0 .9-.3.9-.8V17"/><path d="M2 17h20"/>' },
-  { id:"shirts", name:"تيشيرتات",      desc:"تيشيرتات وقمصان رياضية",
+  { id:"boots-lace", name:"بواتي حبوب درجة أولى",  desc:"بواتي كرة قدم بأربطة عالية الجودة",
+    icon:'<path d="M2 17c3-.4 6.5-1.2 9-3l4.5-4.2c.7-.7 1.8-.8 2.6-.3L21 11c.6.4 1 1 1 1.8V17"/><path d="M2 17v2.2c0 .5.4.8.9.8h18.2c.5 0 .9-.3.9-.8V17"/>' },
+  { id:"boots-slip", name:"بواتي طرح درجة أولى",   desc:"بواتي مريحة بدون أربطة",
+    icon:'<path d="M2 17c3-.4 6.5-1.2 9-3l4.5-4.2c.7-.7 1.8-.8 2.6-.3L21 11c.6.4 1 1 1 1.8V17"/>' },
+  { id:"jerseys-player", name:"فنايل نسخة اللاعبين آخر إصدار", desc:"قمصان مطابقة للاعبين، الإصدار الأحدث",
     icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' },
-  { id:"wear",   name:"ملابس رياضية",  desc:"أطقم وشورتات وبنطلونات",
-    icon:'<path d="M7 3h10l1 8-4.2 1L12 8l-1.8 4L6 11 7 3Z"/><path d="M6 11l-1 10h5l2-6 2 6h5l-1-10"/>' },
-  { id:"acc",    name:"إكسسوارات",     desc:"جوارب وحقائب ولوازم",
-    icon:'<path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' }
+  { id:"jerseys-classic", name:"فنايل كلاسيك قديم", desc:"قمصان كلاسيكية قديمة",
+    icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' },
+  { id:"jerseys-training", name:"فنايل للتمارين", desc:"قمصان تمارين رياضية",
+    icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' },
+  { id:"jerseys-wool", name:"فنايل صوف تركي رياضية", desc:"قمصان صوف تركي شتوية رياضية",
+    icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' },
+  { id:"slippers", name:"شباشب طبي رياضية", desc:"شباشب طبية مريحة للرياضة",
+    icon:'<path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' },
+  { id:"socks", name:"شرابات رياضية", desc:"شرابات جوارب رياضية",
+    icon:'<path d="M9 8V6a3 3 0 0 1 6 0v2M9 8l-3 12h6l-3-12z"/>' },
+  { id:"kufi-wool", name:"كوافي صوف رياضية", desc:"كوفيات صوف شتوية للرياضة",
+    icon:'<circle cx="12" cy="10" r="6"/><path d="M6 10c0-4 4-8 12 0"/>' },
+  { id:"kufi-cotton", name:"كوافي قطن شمسية", desc:"كوفيات قطن صيفية",
+    icon:'<circle cx="12" cy="10" r="6"/><path d="M6 10c0-4 4-8 12 0"/>' },
+  { id:"handbag", name:"شناط يد للبواتي الرياضية", desc:"حقائب يد لحمل البواتي الرياضية",
+    icon:'<path d="M6 8h12l-1 13H7L6 8Z"/><path d="M12 8V6a3 3 0 0 1 6 0v2"/>' },
+  { id:"cleats", name:"كسارات رياضية", desc:"أحذية رياضية/Kسارات للملاعب",
+    icon:'<path d="M2 17c3-.4 6.5-1.2 9-3l4.5-4.2c.7-.7 1.8-.8 2.6-.3L21 11c.6.4 1 1 1 1.8V17"/>' },
+  { id:"jerseys-round", name:"فنايل قطن رسمي دائري", desc:"قمصان قطن رسمية ياقة دائرية",
+    icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' },
+  { id:"jerseys-v", name:"فنايل قطن رسمي قلاب", desc:"قمصان قطن رسمية ياقة V",
+    icon:'<path d="M8.5 3 3 6.5 5 11l2-1v11h10V10l2 1 2-4.5L15.5 3a3.5 3.5 0 0 1-7 0Z"/>' }
 ];
 
 /* منتج احتياطي يظهر إذا كان جدول Supabase فارغًا أو فشل الاتصال */
@@ -434,8 +496,8 @@ var FALLBACK_PRODUCTS = [
     id: "nike-mercurial-vapor-16",
     name: "Nike Mercurial Vapor 16 Elite FG - Ocean Cube/Pink Blast",
     nameAr: "حذاء كرة قدم نايكي ميركوريال",
-    category: "shoes",
-    categoryName: "أحذية كرة قدم",
+    category: "cleats",
+    categoryName: "كسارات رياضية",
     price: 16500,
     oldPrice: null,
     sizes: ["39"],
@@ -450,8 +512,6 @@ var FALLBACK_PRODUCTS = [
 
 var PRODUCTS = FALLBACK_PRODUCTS.slice();
 var state = { category: "all", query: "", cart: [], selectedSize: {}, selectedImage: {} };
-
-function fmt(n){ return n.toLocaleString("ar-YE-u-nu-latn") + " " + CURRENCY; }
 function waLink(text){
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
 }
@@ -473,11 +533,11 @@ function orderMessage(items, name, city, notes, payment){
     var parts = [];
     if (it.size) parts.push("المقاس: " + it.size);
     parts.push("الكمية: " + it.qty);
-    parts.push("السعر: " + it.price.toLocaleString("en-US") + " " + CURRENCY);
+    parts.push("السعر: " + fmtNum(it.price) + " " + curLabel());
     lines.push("   " + parts.join(" | "));
     total += it.price * it.qty;
   });
-  lines.push("", "المجموع: " + total.toLocaleString("en-US") + " " + CURRENCY);
+  lines.push("", "المجموع: " + fmtNum(total) + " " + curLabel());
   if (name)  lines.push("الاسم: " + name);
   if (city)  lines.push("المدينة / الحي: " + city);
   if (payment) lines.push("طريقة الدفع: " + payment);
@@ -522,13 +582,11 @@ function applySettings(row){
   if (!row) return;
   var num = String(row.whatsapp_number || "").replace(/\D/g, "");
   if (num.length >= 7) WA_NUMBER = num;
-  var cur = String(row.currency_label || "").trim();
-  if (cur) CURRENCY = cur;
+  /* العملة تُحفظ من اختيار الزائر (localStorage) ولا تُفرض من الإعدادات هنا */
   var general = waLink("السلام عليكم، عندي استفسار عن منتجات متجر AF Sport.");
   document.getElementById("headWa").href = general;
   document.getElementById("footWa").href = general;
-  document.getElementById("shopSub").textContent = "كل الأسعار بـ" + CURRENCY;
-  document.getElementById("currencyFooter").textContent = "الأسعار بـ" + CURRENCY;
+  updateCurUI();
   renderProducts(); renderCart();
   if (PRODUCTS[0]) updateHero(PRODUCTS[0]);
 }
@@ -637,7 +695,7 @@ function renderProducts(){
         }).join("") + "</div>"
       : "";
     var oldPrice = (p.oldPrice && p.oldPrice > p.price)
-      ? '<span class="old-price">' + p.oldPrice.toLocaleString("en-US") + "</span>" : "";
+      ? '<span class="old-price">' + fmtNum(p.oldPrice) + "</span>" : "";
     var orderBtn = soldOut
       ? '<span class="btn-order disabled" aria-disabled="true">' + WA_ICON + "نفدت الكمية</span>"
       : '<a class="btn-order" href="' + direct + '" target="_blank" rel="noopener noreferrer">' + WA_ICON + "اطلب واتساب</a>";
@@ -655,8 +713,8 @@ function renderProducts(){
         "<h3>" + title + "</h3>" +
         (p.desc ? '<p class="desc">' + esc(p.desc) + "</p>" : "") +
         sizeRow +
-        '<div class="price-row"><span class="price">' + p.price.toLocaleString("en-US") +
-          ' <small>' + esc(CURRENCY) + '</small>' + oldPrice + "</span>" +
+        '<div class="price-row"><span class="price">' + fmtNum(p.price) +
+          ' <small>' + esc(curLabel()) + '</small>' + oldPrice + "</span>" +
         '<span class="stock">' + stockTxt + "</span></div>" +
         '<div class="actions">' + orderBtn +
           '<button type="button" class="btn-cart" data-add="' + esc(p.id) + '"' +
@@ -691,6 +749,44 @@ function renderProducts(){
         function(){ toast("تم نسخ الطلب، الصقه في <b>واتساب</b> وأرسله"); });
     });
   });
+  renderOffers();
+}
+
+/* عروض الخصم */
+function renderOffers(){
+  var box = document.getElementById("offersGrid");
+  var list = PRODUCTS.filter(function(p){
+    return p.oldPrice && p.oldPrice > p.price;
+  });
+  if (!list.length){
+    box.innerHTML = '<div class="empty"><b>لا توجد منتجات على خصم حاليًا</b><p>عند إضافة منتجات مخفّضة من لوحة التحكم، ستظهر هنا مع السعر القديم المشطوب والسعر الجديد ونسبة الخصم.</p></div>';
+    return;
+  }
+  box.innerHTML = list.map(function(p){
+    var disc = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+    var size = selectedSizeOf(p);
+    var soldOut = p.stock <= 0;
+    var direct = waLink(orderMessage(
+      [{ name:p.name, size:size, qty:1, price:p.price }], "", "", ""));
+    var badge = '<span class="badge" style="background:#c0392b">-'+ disc +'%</span>';
+    var title = p.nameAr
+      ? esc(p.nameAr) + '<br><span class="en">' + esc(p.name) + "</span>"
+      : '<span dir="auto">' + esc(p.name) + "</span>";
+    var oldPriceHtml = '<span class="old-price">' + fmtNum(p.oldPrice) + "</span>";
+    return '<article class="card">' +
+      '<div class="ph"><img src="' + esc(p.image) + '" alt="' + esc(p.alt) + '" loading="lazy">' + badge + '</div>' +
+      '<div class="body">' +
+        '<span class="cat-name">' + esc(p.categoryName) + "</span>" +
+        "<h3>" + title + "</h3>" +
+        '<div class="price-row"><span class="price">' + fmtNum(p.price) +
+        ' <small>' + esc(curLabel()) + '</small>' + oldPriceHtml + "</span>" +
+        '<span class="stock">خصم ' + disc + '%</span></div>' +
+        '<div class="actions">' +
+        (soldOut ? '<span class="btn-order disabled" aria-disabled="true">' + WA_ICON + "نفدت الكمية</span>" :
+          '<a class="btn-order" href="' + direct + '" target="_blank" rel="noopener noreferrer">' + WA_ICON + "اطلب واتساب</a>") +
+        '</div>' +
+      '</div></article>';
+  }).join("");
 }
 
 /* cart */
@@ -810,6 +906,7 @@ document.getElementById("headWa").href = generalMsg;
 document.getElementById("footWa").href = generalMsg;
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("openCart").addEventListener("click", openCart);
+document.getElementById("curToggle").addEventListener("click", toggleCur);
 document.getElementById("closeCart").addEventListener("click", closeCart);
 document.getElementById("overlay").addEventListener("click", closeCart);
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeCart(); });
@@ -823,6 +920,7 @@ document.querySelectorAll('input[name="payMethod"]').forEach(function(r){r.addEv
 renderCats();
 renderProducts();
 renderCart();
+updateCurUI();
 loadSettings();
 loadRemoteProducts();
 </script>
@@ -873,7 +971,7 @@ section{padding:34px 0!important}
 <nav id="af-bottom">
 <a class="on" href="#top"><i>🏠</i>الرئيسية</a>
 <a href="#categories"><i>▦</i>الفئات</a>
-<a href="#shop"><i>٪</i>العروض</a>
+<a href="#offers"><i>٪</i>العروض</a>
 <button type="button" id="af-cart"><i>🛒</i>السلة</button>
 <a id="af-wa" href="#" target="_blank" rel="noopener"><i>💬</i>واتساب</a>
 </nav>
@@ -924,11 +1022,7 @@ pop.onclick=function(e){if(e.target===pop){clearInterval(t);pop.classList.remove
 #af-size td,#af-size th{border:1px solid #2a3324;padding:9px}
 #af-size button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:12px;background:#a6f750;font-weight:900}
 </style>
-<div id="af-cur">
-<button data-cur="SAR" type="button">🇸🇦 ريال سعودي</button>
-<button data-cur="YER" type="button">🇾🇪 ريال يمني</button>
-<button data-cur="USD" type="button">🇺🇸 دولار</button>
-</div>
+
 <button id="af-size-btn" type="button">📏 دليل المقاسات</button>
 <div id="af-size"><div class="box">
 <h3>دليل المقاسات</h3>
@@ -940,70 +1034,37 @@ pop.onclick=function(e){if(e.target===pop){clearInterval(t);pop.classList.remove
 </div></div>
 <script>
 (function(){
-var RATES={SAR:{rate:1,symbol:"ر.س",dec:0},USD:{rate:0.2667,symbol:"$",dec:2},YER:{rate:140,symbol:"ريال يمني",dec:0}};
-var cur=localStorage.getItem("af_cur")||"SAR";
-var bar=document.getElementById("af-cur");
-var top=document.getElementById("af-topbar");
-if(top)top.after(bar);else document.body.prepend(bar);
-function fmt(sar){
-var r=RATES[cur],v=sar*r.rate;
-return v.toLocaleString("en-US",{minimumFractionDigits:r.dec,maximumFractionDigits:r.dec})+" "+r.symbol;
-}
-function convert(root){
-var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-nodes.forEach(function(n){
-var p=n.parentElement;if(!p||p.closest("#af-cur,#af-size,script,style"))return;
-if(p.dataset&&p.dataset.afSar&&n===p.firstChild){n.nodeValue=fmt(parseFloat(p.dataset.afSar));return;}
-var m=n.nodeValue.match(/([\d,]+(?:\.\d+)?)\s*(ر\.س|ريال سعودي|SAR)/);
-if(m&&p.childNodes.length===1){
-p.dataset.afSar=m[1].replace(/,/g,"");
-n.nodeValue=fmt(parseFloat(p.dataset.afSar));
-}
-});
-document.querySelectorAll("[data-af-sar]").forEach(function(el){
-if(el.childNodes.length===1&&el.firstChild.nodeType===3)
-el.firstChild.nodeValue=fmt(parseFloat(el.dataset.afSar));
-});
-}
-function setCur(c){
-cur=c;localStorage.setItem("af_cur",c);
-bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.cur===c);});
-convert(document.body);
-}
-bar.querySelectorAll("button").forEach(function(b){b.onclick=function(){setCur(b.dataset.cur);};});
-new MutationObserver(function(){convert(document.body);decorate();})
-.observe(document.body,{childList:true,subtree:true});
-var favs=JSON.parse(localStorage.getItem("af_favs")||"[]");
-function decorate(){
-document.querySelectorAll(".card:not([data-af-done])").forEach(function(card,i){
-card.dataset.afDone=1;
-var name=(card.querySelector("h3,h4")||{}).textContent||("p"+i);
-var h=document.createElement("button");h.className="af-heart";h.type="button";
-h.textContent="♥";h.classList.toggle("on",favs.includes(name));
-h.onclick=function(e){e.stopPropagation();
-favs=favs.includes(name)?favs.filter(function(x){return x!==name;}):favs.concat(name);
-localStorage.setItem("af_favs",JSON.stringify(favs));h.classList.toggle("on");};
-card.appendChild(h);
-var stars=document.createElement("div");stars.className="af-stars";
-stars.innerHTML="★★★★★ <small>(4.9)</small>";
-var title=card.querySelector("h3,h4");if(title)title.after(stars);
-var pct=18+(name.length*7)%55;
-var st=document.createElement("div");
-st.innerHTML='<div class="af-stock"><i style="width:'+pct+'%"></i></div><div class="af-stock-t">🔥 باقي كمية محدودة</div>';
-card.appendChild(st);
-});
-}
-var rev=document.createElement("section");rev.className="af-reviews";
-rev.innerHTML="<h3>آراء عملائنا ⭐</h3><div class='row'>"+
-"<article>★★★★★<p>الخامة ممتازة والتوصيل سريع، أكيد بطلب مرة ثانية.</p><b>أبو فهد</b></article>"+
-"<article>★★★★★<p>المقاس مضبوط والتعامل راقي في الواتساب.</p><b>محمد العتيبي</b></article>"+
-"<article>★★★★★<p>جودة تستاهل السعر، والدفع عند الاستلام مريح.</p><b>سالم الحربي</b></article></div>";
-var faq=document.querySelector(".af-faq"),foot=document.querySelector("footer");
-if(faq)faq.before(rev);else if(foot)foot.before(rev);
-document.getElementById("af-size-btn").onclick=function(){
-document.getElementById("af-size").style.display="grid";};
-setCur(cur);decorate();
+  var favs=JSON.parse(localStorage.getItem("af_favs")||"[]");
+  function decorate(){
+    document.querySelectorAll(".card:not([data-af-done])").forEach(function(card,i){
+      card.dataset.afDone=1;
+      var name=(card.querySelector("h3,h4")||{}).textContent||("p"+i);
+      var h=document.createElement("button");h.className="af-heart";h.type="button";
+      h.textContent="♥";h.classList.toggle("on",favs.includes(name));
+      h.onclick=function(e){e.stopPropagation();
+        favs=favs.includes(name)?favs.filter(function(x){return x!==name;}):favs.concat(name);
+        localStorage.setItem("af_favs",JSON.stringify(favs));h.classList.toggle("on");};
+      card.appendChild(h);
+      var stars=document.createElement("div");stars.className="af-stars";
+      stars.innerHTML="★★★★★ <small>(4.9)</small>";
+      var title=card.querySelector("h3,h4");if(title)title.after(stars);
+      var pct=18+(name.length*7)%55;
+      var st=document.createElement("div");
+      st.innerHTML='<div class="af-stock"><i style="width:'+pct+'%"></i></div><div class="af-stock-t">🔥 باقي كمية محدودة</div>';
+      card.appendChild(st);
+    });
+  }
+  var rev=document.createElement("section");rev.className="af-reviews";
+  rev.innerHTML="<h3>آراء عملائنا ⭐</h3><div class='row'>"+
+    "<article>★★★★★<p>الخامة ممتازة والتوصيل سريع، أكيد بطلب مرة ثانية.</p><b>أبو فهد</b></article>"+
+    "<article>★★★★★<p>المقاس مضبوط والتعامل راقي في الواتساب.</p><b>محمد العتيبي</b></article>"+
+    "<article>★★★★★<p>جودة تستاهل السعر، والدفع عند الاستلام مريح.</p><b>سالم الحربي</b></article></div>";
+  var faq=document.querySelector(".af-faq"),foot=document.querySelector("footer");
+  if(faq)faq.before(rev);else if(foot)foot.before(rev);
+  document.getElementById("af-size-btn").onclick=function(){
+    document.getElementById("af-size").style.display="grid";};
+  new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+  decorate();
 })();
 </script>
      <!-- AF Arena UI Part 4: bottom nav + splash + new popup -->
@@ -1041,21 +1102,18 @@ nav.innerHTML=
 document.body.appendChild(nav);
 var sheet=document.createElement("div");sheet.id="af-sheet";
 sheet.innerHTML='<div class="box"><button data-c="YER">🇾🇪 ريال يمني</button>'+
-'<button data-c="SAR">🇸🇦 ريال سعودي</button><button data-c="USD">🇺🇸 دولار</button></div>';
+'<button data-c="SAR">🇸🇦 ريال سعودي</button></div>';
 document.body.appendChild(sheet);
 sheet.onclick=function(e){if(e.target===sheet)sheet.style.display="none";};
 sheet.querySelectorAll("button").forEach(function(b){
-b.onclick=function(){
-var old=document.querySelector('#af-cur button[data-cur="'+b.dataset.c+'"]');
-if(old)old.click();sheet.style.display="none";};
+  b.onclick=function(){toggleCur(b.dataset.c);sheet.style.display="none";};
 });
 nav.querySelectorAll("button").forEach(function(b){
 b.onclick=function(){
 var go=b.dataset.go;
 if(go==="home")scrollTo({top:0,behavior:"smooth"});
 if(go==="cur")sheet.style.display="flex";
-if(go==="offers"){var s=document.querySelector(".af-sale");
-if(s)s.scrollIntoView({behavior:"smooth"});}
+if(go==="offers"){var s=document.getElementById("offers");if(s)s.scrollIntoView({behavior:"smooth"});}
 if(go==="cart"){var c=document.getElementById("openCart");if(c)c.click();}
 if(go==="account"){
 var phone=localStorage.getItem("af_phone");
@@ -1098,130 +1156,6 @@ box.querySelector(".x").onclick=function(){clearInterval(timer);box.remove();};
 img.onclick=function(){clearInterval(timer);box.remove();
 var card=imgs[i].closest(".card");if(card)card.scrollIntoView({behavior:"smooth"});};
 }
-})();
-</script>
-     <!-- AF Currency Fix: base YER -->
-<script>
-(function(){
-var cur=localStorage.getItem("af_cur")||"YER";
-function fmt(yer){
-if(cur==="SAR")return (yer/140).toLocaleString("en-US",{maximumFractionDigits:2})+" ر.س";
-if(cur==="USD")return (yer/525).toLocaleString("en-US",{maximumFractionDigits:2})+" $";
-return yer.toLocaleString("en-US")+" ريال يمني";
-}
-function convert(){
-var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-nodes.forEach(function(n){
-var p=n.parentElement;
-if(!p||p.closest("#af-cur,#af-size,script,style"))return;
-if(p.dataset.afYer&&n===p.firstChild){n.nodeValue=fmt(parseFloat(p.dataset.afYer));return;}
-var m=n.nodeValue.match(/([\d,]+(?:\.\d+)?)\s*(ريال يمني|ر\.ي|ريال)/);
-if(m&&p.childNodes.length===1){
-p.dataset.afYer=m[1].replace(/,/g,"");
-n.nodeValue=fmt(parseFloat(p.dataset.afYer));
-}
-});
-}
-var bar=document.getElementById("af-cur");
-if(bar){
-var clone=bar.cloneNode(true);bar.replaceWith(clone);bar=clone;
-bar.querySelectorAll("button").forEach(function(b){
-b.classList.toggle("on",b.dataset.cur===cur);
-b.onclick=function(){
-cur=b.dataset.cur;localStorage.setItem("af_cur",cur);
-bar.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});
-convert();
-};
-});
-}
-new MutationObserver(convert).observe(document.body,{childList:true,subtree:true});
-convert();
-})();
-</script>
-     <!-- AF Currency Fix v2 -->
-<script>
-(function(){
-if(window.__afCur2)return;window.__afCur2=1;
-var cur=localStorage.getItem("af_cur")||"YER";
-function norm(s){return s.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
-.replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
-function fmt(yer){
-if(cur==="SAR")return (yer/140).toLocaleString("en-US",{maximumFractionDigits:2})+" ر.س";
-if(cur==="USD")return (yer/525).toLocaleString("en-US",{maximumFractionDigits:2})+" $";
-return yer.toLocaleString("en-US")+" ريال يمني";
-}
-var obs;
-function convert(){
-if(obs)obs.disconnect();
-document.querySelectorAll("body *").forEach(function(el){
-if(el.children.length||el.closest("#af-cur,#af-sheet,#af-nav,#af-size,script,style,select,option"))return;
-var t=norm(el.textContent||"").trim();
-if(el.dataset.afYer){el.textContent=fmt(parseFloat(el.dataset.afYer));return;}
-var m=t.match(/([\d,]+(?:\.\d+)?)/);
-if(!m)return;
-var val=parseFloat(m[1].replace(/,/g,""));
-var hasCur=/(ريال|ر\.س|ر\.ي|YER|SAR|﷼)/.test(t);
-var isPrice=/price|سعر/i.test(el.className||"");
-var inCard=!!el.closest(".card");
-if((hasCur||isPrice||(inCard&&val>=500))&&val>=100&&t.length<40){
-el.dataset.afYer=val;el.textContent=fmt(val);
-}
-});
-if(obs)obs.observe(document.body,{childList:true,subtree:true});
-}
-function setCur(c){cur=c;localStorage.setItem("af_cur",c);convert();}
-document.addEventListener("click",function(e){
-var b=e.target.closest("#af-sheet button[data-c],#af-cur button[data-cur]");
-if(b){setCur(b.dataset.c||b.dataset.cur);}
-},true);
-obs=new MutationObserver(function(){convert();});
-obs.observe(document.body,{childList:true,subtree:true});
-convert();setTimeout(convert,1500);setTimeout(convert,3500);
-})();
-</script>
-     <!-- AF Currency Fix v3 -->
-<script>
-(function(){
-if(window.__afCur3)return;window.__afCur3=1;
-var cur=localStorage.getItem("af_cur")||"YER";
-function fmt(yer){
-if(cur==="SAR")return (yer/140).toLocaleString("en-US",{maximumFractionDigits:2})+" ر.س";
-if(cur==="USD")return (yer/525).toLocaleString("en-US",{maximumFractionDigits:2})+" $";
-return yer.toLocaleString("en-US")+" ريال يمني";
-}
-var obs,busy=false;
-function convert(){
-if(busy)return;busy=true;
-if(obs)obs.disconnect();
-var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-nodes.forEach(function(n){
-var p=n.parentElement;
-if(!p||p.closest("#af-cur,#af-sheet,#af-nav,#af-size,script,style,select,option"))return;
-if(n.__afTpl){n.nodeValue=n.__afTpl.replace("{P}",fmt(n.__afYer));return;}
-var t=n.nodeValue;
-var m=t.match(/([\d,]+(?:\.\d+)?)\s*ريال(\s*يمني)?/);
-if(m&&parseFloat(m[1].replace(/,/g,""))>=500){
-n.__afYer=parseFloat(m[1].replace(/,/g,""));
-n.__afTpl=t.replace(m[0],"{P}");
-n.nodeValue=n.__afTpl.replace("{P}",fmt(n.__afYer));
-return;
-}
-if(t.trim()==="يمني"||t.trim()==="سعودي"||t.trim()==="دولار"){
-n.nodeValue=cur==="SAR"?"سعودي":cur==="USD"?"دولار":"يمني";
-}
-});
-if(obs)obs.observe(document.body,{childList:true,subtree:true});
-busy=false;
-}
-document.addEventListener("click",function(e){
-var b=e.target.closest("#af-sheet button[data-c],#af-cur button[data-cur]");
-if(b){cur=b.dataset.c||b.dataset.cur;localStorage.setItem("af_cur",cur);convert();}
-},true);
-obs=new MutationObserver(convert);
-obs.observe(document.body,{childList:true,subtree:true});
-convert();setTimeout(convert,1500);setTimeout(convert,3500);
 })();
 </script>
 </body>
